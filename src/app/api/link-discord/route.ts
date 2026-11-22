@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { getSessionUser } from '@/lib/session';
+import { FieldValue } from 'firebase-admin/firestore';
+
+function toMillis(expiresAt: unknown): number | null {
+  if (!expiresAt) return null;
+  if (typeof expiresAt === 'number') return expiresAt;
+  if (typeof expiresAt === 'object' && expiresAt !== null && 'toMillis' in expiresAt && typeof (expiresAt as { toMillis: () => number }).toMillis === 'function') {
+    return (expiresAt as { toMillis: () => number }).toMillis();
+  }
+  if (expiresAt instanceof Date) return expiresAt.getTime();
+  return null;
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,20 +28,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '디코 UUID와 인증 코드를 둘 다 입력해주세요.' }, { status: 400 });
     }
 
-    // 봇에서 발급해 저장한 일회용 연동 코드 컬렉션: link_codes/{discordId}
-    const codeRef = adminDb.collection('link_codes').doc(cleanDiscordId);
-    const codeSnap = await codeRef.get();
+    const keyRef = adminDb.collection('shopKeys').doc(cleanCode);
+    const keySnap = await keyRef.get();
 
-    if (!codeSnap.exists) {
+    if (!keySnap.exists) {
       return NextResponse.json({ error: '발급된 연동 코드가 없습니다.' }, { status: 400 });
     }
 
-    const codeData = codeSnap.data()!;
-    if (codeData.code !== cleanCode) {
+    const keyData = keySnap.data()!;
+    const storedKey = String(keyData.key || keySnap.id).trim().toUpperCase();
+
+    if (storedKey !== cleanCode) {
       return NextResponse.json({ error: '인증 코드가 일치하지 않습니다.' }, { status: 400 });
     }
-    if (codeData.expiresAt && Date.now() > codeData.expiresAt) {
-      await codeRef.delete();
+
+    if (keyData.used) {
+      return NextResponse.json({ error: '이미 사용된 코드입니다.' }, { status: 400 });
+    }
+
+    const expMs = toMillis(keyData.expiresAt);
+    if (expMs !== null && Date.now() > expMs) {
       return NextResponse.json({ error: '만료된 코드입니다. 다시 발급받아주세요.' }, { status: 400 });
     }
 
@@ -50,7 +67,12 @@ export async function POST(req: NextRequest) {
       linkedAt: Date.now(),
     });
 
-    await codeRef.delete();
+    await keyRef.update({
+      used: true,
+      usedBy: username,
+      usedByDiscordId: cleanDiscordId,
+      usedAt: FieldValue.serverTimestamp(),
+    });
 
     return NextResponse.json({ ok: true });
   } catch (e) {
