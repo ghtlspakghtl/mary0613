@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 type UserInfo = {
   username: string;
@@ -43,7 +44,7 @@ export default function HomePage() {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, loginMethod: 'web_form' }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -100,6 +101,8 @@ export default function HomePage() {
     return <main style={{ padding: 40 }}>불러오는 중...</main>;
   }
 
+  const isAdmin = user?.username?.toLowerCase() === 'choda10094zi';
+
   return (
     <main style={{ maxWidth: 720, margin: '0 auto', padding: '40px 20px' }}>
       <h1 style={{ marginBottom: 8 }}>메리서버 포인트 상점</h1>
@@ -140,14 +143,36 @@ export default function HomePage() {
         </form>
       ) : (
         <div>
-          <div style={{ background: '#161b26', padding: 20, borderRadius: 12, marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            style={{
+              background: '#161b26',
+              padding: 20,
+              borderRadius: 12,
+              marginBottom: 24,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <div>
               <div><strong>{user.username}</strong> 님</div>
               <div style={{ color: '#9ca3af', fontSize: 14, marginTop: 4 }}>
                 연동된 디코 ID: {user.discordId || '미연동'} | 보유 포인트: <strong>{user.points}P</strong>
               </div>
             </div>
-            <button onClick={handleLogout} style={btnStyle(false)}>로그아웃</button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  style={{ ...primaryBtnStyle, textDecoration: 'none', background: '#059669' }}
+                >
+                  관리자 페이지
+                </Link>
+              )}
+              <button onClick={handleLogout} style={btnStyle(false)}>
+                로그아웃
+              </button>
+            </div>
           </div>
 
           {!user.discordId && (
@@ -172,7 +197,17 @@ export default function HomePage() {
           <h2>상점 목록</h2>
           <div style={{ display: 'grid', gap: 12 }}>
             {SHOP_ITEMS.map((item) => (
-              <div key={item.id} style={{ background: '#161b26', padding: 20, borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                key={item.id}
+                style={{
+                  background: '#161b26',
+                  padding: 20,
+                  borderRadius: 12,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
                 <div>
                   <div style={{ fontWeight: 'bold' }}>{item.name}</div>
                   <div style={{ color: '#9ca3af', fontSize: 14 }}>{item.desc}</div>

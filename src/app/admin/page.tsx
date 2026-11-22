@@ -1,0 +1,147 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+
+type PurchaseRow = {
+  id: string;
+  username: string;
+  discordId?: string | null;
+  itemName: string;
+  price: number;
+  createdAt?: number;
+};
+
+type AlertRow = {
+  id: string;
+  username: string;
+  attempts: number;
+  ip: string;
+  loginMethod: string;
+  createdAtMs?: number;
+};
+
+export default function AdminPage() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [purchases, setPurchases] = useState<PurchaseRow[]>([]);
+  const [alerts, setAlerts] = useState<AlertRow[]>([]);
+
+  useEffect(() => {
+    async function loadAdminData() {
+      setLoading(true);
+      setError('');
+      const res = await fetch('/api/admin/purchases');
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || '접근 불가');
+        setLoading(false);
+        return;
+      }
+      setPurchases(data.purchases || []);
+      setAlerts(data.alerts || []);
+      setLoading(false);
+    }
+    loadAdminData();
+  }, []);
+
+  if (loading) {
+    return <main style={{ padding: 40 }}>관리자 데이터 불러오는 중...</main>;
+  }
+
+  if (error) {
+    return (
+      <main style={{ maxWidth: 720, margin: '0 auto', padding: '40px 20px' }}>
+        <h2>관리자 페이지</h2>
+        <p style={{ color: '#f87171' }}>{error}</p>
+        <Link href="/" style={{ color: '#93c5fd' }}>메인 상점으로 돌아가기</Link>
+      </main>
+    );
+  }
+
+  return (
+    <main style={{ maxWidth: 900, margin: '0 auto', padding: '40px 20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h1 style={{ margin: 0 }}>관리자 대시보드</h1>
+        <Link
+          href="/"
+          style={{
+            padding: '8px 14px',
+            borderRadius: 8,
+            border: '1px solid #374151',
+            color: '#fff',
+            textDecoration: 'none',
+            fontSize: 14,
+          }}
+        >
+          상점으로 돌아가기
+        </Link>
+      </div>
+      <p style={{ color: '#9ca3af' }}>누가 어떤 상품을 구매했는지 & 비밀번호 5회 실패 보안 로그</p>
+
+      <h2 style={{ marginTop: 28 }}>구매 내역 ({purchases.length})</h2>
+      <div style={{ display: 'grid', gap: 10 }}>
+        {purchases.length === 0 && (
+          <div style={{ background: '#161b26', padding: 16, borderRadius: 10, color: '#9ca3af' }}>
+            아직 구매 내역이 없어.
+          </div>
+        )}
+        {purchases.map((p) => (
+          <div
+            key={p.id}
+            style={{
+              background: '#161b26',
+              padding: 16,
+              borderRadius: 10,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <div>
+              <strong>{p.username}</strong>{' '}
+              <span style={{ color: '#9ca3af', fontSize: 13 }}>
+                ({p.discordId || '디코 미연동'})
+              </span>
+              <div style={{ marginTop: 4 }}>{p.itemName}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <strong>{p.price}P</strong>
+              <div style={{ color: '#9ca3af', fontSize: 12 }}>
+                {p.createdAt ? new Date(p.createdAt).toLocaleString('ko-KR') : ''}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 style={{ marginTop: 32 }}>비밀번호 5회 실패 기록 ({alerts.length})</h2>
+      <div style={{ display: 'grid', gap: 10 }}>
+        {alerts.length === 0 && (
+          <div style={{ background: '#161b26', padding: 16, borderRadius: 10, color: '#9ca3af' }}>
+            아직 5회 실패 보안 기록이 없어.
+          </div>
+        )}
+        {alerts.map((a) => (
+          <div
+            key={a.id}
+            style={{
+              background: '#1f1620',
+              border: '1px solid #4c1d24',
+              padding: 16,
+              borderRadius: 10,
+            }}
+          >
+            <div>
+              <strong>{a.username}</strong> — {a.attempts}회 실패 | 방식: <code>{a.loginMethod}</code>
+            </div>
+            <div style={{ color: '#fca5a5', fontSize: 13, marginTop: 4 }}>
+              IP: <strong>{a.ip}</strong> |{' '}
+              {a.createdAtMs ? new Date(a.createdAtMs).toLocaleString('ko-KR') : ''}
+            </div>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
