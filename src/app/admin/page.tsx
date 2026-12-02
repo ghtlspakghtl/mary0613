@@ -83,7 +83,7 @@ export default function AdminPage() {
       <div style={{ display: 'grid', gap: 10 }}>
         {purchases.length === 0 && (
           <div style={{ background: '#161b26', padding: 16, borderRadius: 10, color: '#9ca3af' }}>
-            아직 구매 내역이 없어.
+            아직 구매 내역이 없습니다.
           </div>
         )}
         {purchases.map((p) => (
@@ -119,7 +119,7 @@ export default function AdminPage() {
       <div style={{ display: 'grid', gap: 10 }}>
         {alerts.length === 0 && (
           <div style={{ background: '#161b26', padding: 16, borderRadius: 10, color: '#9ca3af' }}>
-            아직 5회 실패 보안 기록이 없어.
+            아직 5회 실패 보안 기록이 없습니다.
           </div>
         )}
         {alerts.map((a) => (
