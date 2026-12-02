@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { getSessionUser } from '@/lib/session';
+import { SHOP_ITEM_MAP } from '@/lib/shopItems';
 
-const ITEMS: Record<string, { name: string; price: number }> = {
-  vip_role: { name: 'VIP 전용 역할 (30일)', price: 1000 },
-  custom_nick: { name: '커스텀 칭호권', price: 500 },
-  lucky_box: { name: '랜덤 포인트 박스', price: 300 },
-};
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,7 +12,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { itemId } = await req.json();
-    const item = ITEMS[String(itemId)];
+    const item = SHOP_ITEM_MAP[String(itemId)];
     if (!item) {
       return NextResponse.json({ error: '존재하지 않는 상품입니다.' }, { status: 400 });
     }

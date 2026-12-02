@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
-import { getSessionUser } from '@/lib/session';
+import { clearSession, getSessionUser } from '@/lib/session';
+import { isAdminUser } from '@/lib/admin';
 
 export async function GET() {
   const username = await getSessionUser();
@@ -10,6 +11,8 @@ export async function GET() {
 
   const webSnap = await adminDb.collection('web_users').doc(username).get();
   if (!webSnap.exists) {
+    // 토큰은 유효한데 계정이 없음(삭제 등) → 쿠키를 지워야 미들웨어가 /login 을 막지 않는다
+    clearSession();
     return NextResponse.json({ user: null });
   }
 
@@ -28,6 +31,7 @@ export async function GET() {
       username: webData.username,
       discordId: webData.discordId || null,
       points,
+      isAdmin: await isAdminUser(username),
     },
   });
 }
