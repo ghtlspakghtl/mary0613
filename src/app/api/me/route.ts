@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { getSessionUser } from '@/lib/session';
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const username = await getSessionUser();
@@ -30,5 +31,5 @@ export async function GET() {
       points,
       guide: (await adminDb.collection('site_settings').doc('guide').get()).data()?.content || '이용 안내가 아직 등록되지 않았습니다.',
     },
-  });
+  }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
