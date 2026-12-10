@@ -86,7 +86,7 @@ export default function AdminPage() {
 
       <h2 style={{ marginTop: 32 }}>이용 안내 관리</h2>
       <textarea value={guide} onChange={e => setGuide(e.target.value)} rows={8} style={{ width: '100%', boxSizing: 'border-box', padding: 14, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 8 }} placeholder="이용 안내 내용을 입력하세요." />
-      <div style={{ marginTop: 10 }}><button onClick={async () => { const res = await fetch('/api/admin/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: guide }) }); const data = await res.json(); setGuideMsg(res.ok ? '이용 안내가 저장되었습니다.' : data.error || '저장 실패'); }} style={{ padding: '9px 14px', border: 0, borderRadius: 7, background: '#2563eb', color: '#fff', cursor: 'pointer' }}>안내 저장</button>{guideMsg && <span style={{ marginLeft: 12, color: '#9ca3af' }}>{guideMsg}</span>}</div>
+      <div style={{ marginTop: 10 }}><button onClick={async () => { setGuideMsg('저장 중...'); const res = await fetch('/api/admin/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ content: guide }) }); const data = await res.json().catch(() => ({})); setGuideMsg(res.ok ? '이용 안내가 저장되었습니다.' : data.error || `저장 실패 (${res.status})`); }} style={{ padding: '9px 14px', border: 0, borderRadius: 7, background: '#2563eb', color: '#fff', cursor: 'pointer' }}>안내 저장</button>{guideMsg && <span style={{ marginLeft: 12, color: '#9ca3af' }}>{guideMsg}</span>}</div>
 
       <h2 style={{ marginTop: 28 }}>구매 내역 ({purchases.length})</h2>
       <div style={{ display: 'grid', gap: 10 }}>
