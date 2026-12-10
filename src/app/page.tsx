@@ -10,9 +10,11 @@ type UserInfo = {
 };
 
 const SHOP_ITEMS = [
-  { id: 'vip_role', name: 'VIP 전용 역할 (30일)', price: 1000, desc: '서버 전용 색상 및 권한 부여' },
-  { id: 'custom_nick', name: '커스텀 칭호권', price: 500, desc: '원하는 칭호 텍스트 설정' },
-  { id: 'lucky_box', name: '랜덤 포인트 박스', price: 300, desc: '운 시험용 랜덤 박스' },
+  { id: 'gifticon', name: '5,000원 이하 기프티콘', price: 10000, desc: '원하는 기프티콘을 신청할 수 있어요.' },
+  { id: 'nickname_change', name: '서버장 닉네임 변경권 · 1일', price: 15000, desc: '메리섭 전용 닉네임 변경권' },
+  { id: 'soundboard', name: '원하는 사운드보드 1개', price: 5000, desc: '원하는 사운드보드를 신청할 수 있어요.' },
+  { id: 'basic_role', name: '원하는 칭호 기본 역할 1개', price: 10000, desc: '원하는 칭호 기본 역할을 신청할 수 있어요.' },
+  { id: 'vip_role', name: 'VIP 역할', price: 100000, desc: '메리섭 VIP 역할' },
 ];
 
 export default function HomePage() {
@@ -104,18 +106,21 @@ export default function HomePage() {
   const isAdmin = user?.username?.toLowerCase() === 'choda10094zi';
 
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '40px 20px' }}>
-      <h1 style={{ marginBottom: 8 }}>메리서버 포인트 상점</h1>
-      <p style={{ color: '#9ca3af', marginBottom: 24 }}>봇 포인트와 실시간으로 연동되는 웹 상점</p>
+    <main style={{ maxWidth: 760, margin: '0 auto', padding: '56px 20px' }}>
+      <header style={{ marginBottom: 32 }}>
+        <div style={{ color: '#6b7280', fontSize: 13, letterSpacing: 1 }}>MARY SERVER</div>
+        <h1 style={{ margin: '8px 0', fontSize: 30 }}>포인트 상점</h1>
+        <p style={{ color: '#6b7280', margin: 0 }}>포인트로 원하는 상품을 만나보세요.</p>
+      </header>
 
       {msg && (
-        <div style={{ padding: 12, background: '#1f2937', borderRadius: 8, marginBottom: 20 }}>
+          <div style={{ padding: 12, background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: 10, marginBottom: 20 }}>
           {msg}
         </div>
       )}
 
       {!user ? (
-        <form onSubmit={handleAuth} style={{ background: '#161b26', padding: 24, borderRadius: 12 }}>
+        <form onSubmit={handleAuth} style={panelStyle}>
           <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             <button type="button" onClick={() => setMode('login')} style={btnStyle(mode === 'login')}>
               로그인
@@ -145,9 +150,10 @@ export default function HomePage() {
         <div>
           <div
             style={{
-              background: '#161b26',
+              background: '#fff',
               padding: 20,
-              borderRadius: 12,
+              borderRadius: 14,
+              border: '1px solid #e5e7eb',
               marginBottom: 24,
               display: 'flex',
               justifyContent: 'space-between',
@@ -156,7 +162,7 @@ export default function HomePage() {
           >
             <div>
               <div><strong>{user.username}</strong> 님</div>
-              <div style={{ color: '#9ca3af', fontSize: 14, marginTop: 4 }}>
+              <div style={{ color: '#6b7280', fontSize: 14, marginTop: 4 }}>
                 연동된 디코 ID: {user.discordId || '미연동'} | 보유 포인트: <strong>{user.points}P</strong>
               </div>
             </div>
@@ -176,7 +182,7 @@ export default function HomePage() {
           </div>
 
           {!user.discordId && (
-            <form onSubmit={handleLink} style={{ background: '#161b26', padding: 20, borderRadius: 12, marginBottom: 24 }}>
+            <form onSubmit={handleLink} style={{ ...panelStyle, marginBottom: 24 }}>
               <h3 style={{ marginTop: 0 }}>디스코드 계정 연동</h3>
               <input
                 placeholder="디스코드 UUID (숫자 ID)"
@@ -194,26 +200,29 @@ export default function HomePage() {
             </form>
           )}
 
-          <h2>상점 목록</h2>
+          <h2 style={{ fontSize: 20, marginBottom: 14 }}>상품 목록</h2>
           <div style={{ display: 'grid', gap: 12 }}>
             {SHOP_ITEMS.map((item) => (
               <div
                 key={item.id}
                 style={{
-                  background: '#161b26',
-                  padding: 20,
-                  borderRadius: 12,
+                  background: '#fff',
+                  padding: 18,
+                  borderRadius: 14,
+                  border: '1px solid #e5e7eb',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
+                  gap: 16,
+                  flexWrap: 'wrap',
                 }}
               >
                 <div>
                   <div style={{ fontWeight: 'bold' }}>{item.name}</div>
-                  <div style={{ color: '#9ca3af', fontSize: 14 }}>{item.desc}</div>
+                  <div style={{ color: '#6b7280', fontSize: 14, marginTop: 5 }}>{item.desc}</div>
                 </div>
                 <button onClick={() => handleBuy(item.id)} style={primaryBtnStyle}>
-                  {item.price}P 구매
+                  {item.price.toLocaleString('ko-KR')}P <span style={{ fontWeight: 500 }}>구매</span>
                 </button>
               </div>
             ))}
@@ -230,9 +239,9 @@ const inputStyle: React.CSSProperties = {
   padding: '10px 12px',
   marginBottom: 12,
   borderRadius: 8,
-  border: '1px solid #374151',
-  background: '#0f1117',
-  color: '#fff',
+  border: '1px solid #d1d5db',
+  background: '#fff',
+  color: '#111827',
   boxSizing: 'border-box',
 };
 
@@ -240,7 +249,7 @@ const primaryBtnStyle: React.CSSProperties = {
   padding: '10px 16px',
   borderRadius: 8,
   border: 'none',
-  background: '#5865f2',
+  background: '#2563eb',
   color: '#fff',
   fontWeight: 'bold',
   cursor: 'pointer',
@@ -249,8 +258,15 @@ const primaryBtnStyle: React.CSSProperties = {
 const btnStyle = (active: boolean): React.CSSProperties => ({
   padding: '8px 14px',
   borderRadius: 8,
-  border: '1px solid #374151',
-  background: active ? '#374151' : 'transparent',
-  color: '#fff',
+  border: '1px solid #d1d5db',
+  background: active ? '#eff6ff' : '#fff',
+  color: '#111827',
   cursor: 'pointer',
 });
+
+const panelStyle: React.CSSProperties = {
+  background: '#fff',
+  padding: 24,
+  borderRadius: 14,
+  border: '1px solid #e5e7eb',
+};

@@ -3,9 +3,11 @@ import { adminDb } from '@/lib/firebaseAdmin';
 import { getSessionUser } from '@/lib/session';
 
 const ITEMS: Record<string, { name: string; price: number }> = {
-  vip_role: { name: 'VIP 전용 역할 (30일)', price: 1000 },
-  custom_nick: { name: '커스텀 칭호권', price: 500 },
-  lucky_box: { name: '랜덤 포인트 박스', price: 300 },
+  gifticon: { name: '5,000원 이하 기프티콘', price: 10000 },
+  nickname_change: { name: '서버장 닉네임 변경권 · 1일', price: 15000 },
+  soundboard: { name: '원하는 사운드보드 1개', price: 5000 },
+  basic_role: { name: '원하는 칭호 기본 역할 1개', price: 10000 },
+  vip_role: { name: 'VIP 역할', price: 100000 },
 };
 
 export async function POST(req: NextRequest) {
