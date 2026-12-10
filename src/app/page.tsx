@@ -26,6 +26,7 @@ export default function HomePage() {
   const [discordId, setDiscordId] = useState('');
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   async function fetchMe() {
     setLoading(true);
@@ -104,23 +105,38 @@ export default function HomePage() {
   }
 
   const isAdmin = user?.username?.toLowerCase() === 'choda10094zi';
+  const dark = theme === 'dark';
+  const colors = dark
+    ? { bg: '#0b0c0e', text: '#f5f5f5', muted: '#8d9098', line: '#25272c', panel: '#121417', input: '#0f1012' }
+    : { bg: '#f7f7f5', text: '#17181b', muted: '#6d7078', line: '#dedfe3', panel: '#fff', input: '#fff' };
 
   return (
-    <main style={{ maxWidth: 760, margin: '0 auto', padding: '56px 20px' }}>
-      <header style={{ marginBottom: 32 }}>
-        <div style={{ color: '#6b7280', fontSize: 13, letterSpacing: 1 }}>MARY SERVER</div>
-        <h1 style={{ margin: '8px 0', fontSize: 30 }}>포인트 상점</h1>
-        <p style={{ color: '#6b7280', margin: 0 }}>포인트로 원하는 상품을 만나보세요.</p>
+    <main style={{ minHeight: '100vh', background: colors.bg, color: colors.text, transition: 'background .2s, color .2s' }}>
+      <div style={{ maxWidth: 980, margin: '0 auto', padding: '24px 28px 80px' }}>
+      <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 20, marginBottom: 64 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: -1 }}>M<span style={{ color: '#2864e8' }}>.</span></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18, color: colors.muted, fontSize: 13 }}>
+          <span style={{ color: colors.text }}>상점</span>
+          <span>이용 안내</span>
+          <button onClick={() => setTheme(dark ? 'light' : 'dark')} style={{ ...themeButton, color: colors.text, borderColor: colors.line }}>
+            {dark ? '☼ 화이트' : '◐ 다크'}
+          </button>
+        </div>
+      </nav>
+      <header style={{ marginBottom: 52 }}>
+        <div style={{ color: '#2864e8', fontSize: 12, letterSpacing: 2, fontWeight: 700 }}>MARY SERVER / SHOP</div>
+        <h1 style={{ margin: '16px 0 10px', fontSize: 44, letterSpacing: -2, lineHeight: 1.1 }}>포인트 상점</h1>
+        <p style={{ color: colors.muted, margin: 0, fontSize: 15 }}>필요한 상품을 선택하고 포인트로 신청하세요.</p>
       </header>
 
       {msg && (
-          <div style={{ padding: 12, background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: 10, marginBottom: 20 }}>
+          <div style={{ padding: 14, background: colors.panel, border: `1px solid ${colors.line}`, color: colors.text, marginBottom: 28 }}>
           {msg}
         </div>
       )}
 
       {!user ? (
-        <form onSubmit={handleAuth} style={panelStyle}>
+        <form onSubmit={handleAuth} style={{ ...panelStyle, background: colors.panel, borderColor: colors.line }}>
           <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             <button type="button" onClick={() => setMode('login')} style={btnStyle(mode === 'login')}>
               로그인
@@ -150,10 +166,10 @@ export default function HomePage() {
         <div>
           <div
             style={{
-              background: '#fff',
+              background: colors.panel,
               padding: 20,
               borderRadius: 14,
-              border: '1px solid #e5e7eb',
+              border: `1px solid ${colors.line}`,
               marginBottom: 24,
               display: 'flex',
               justifyContent: 'space-between',
@@ -162,7 +178,7 @@ export default function HomePage() {
           >
             <div>
               <div><strong>{user.username}</strong> 님</div>
-              <div style={{ color: '#6b7280', fontSize: 14, marginTop: 4 }}>
+              <div style={{ color: colors.muted, fontSize: 14, marginTop: 4 }}>
                 연동된 디코 ID: {user.discordId || '미연동'} | 보유 포인트: <strong>{user.points}P</strong>
               </div>
             </div>
@@ -182,7 +198,7 @@ export default function HomePage() {
           </div>
 
           {!user.discordId && (
-            <form onSubmit={handleLink} style={{ ...panelStyle, marginBottom: 24 }}>
+            <form onSubmit={handleLink} style={{ ...panelStyle, background: colors.panel, borderColor: colors.line, marginBottom: 48 }}>
               <h3 style={{ marginTop: 0 }}>디스코드 계정 연동</h3>
               <input
                 placeholder="디스코드 UUID (숫자 ID)"
@@ -200,16 +216,17 @@ export default function HomePage() {
             </form>
           )}
 
-          <h2 style={{ fontSize: 20, marginBottom: 14 }}>상품 목록</h2>
-          <div style={{ display: 'grid', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 14, marginBottom: 0 }}>
+            <h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>5 items</span>
+          </div>
+          <div style={{ display: 'grid' }}>
             {SHOP_ITEMS.map((item) => (
               <div
                 key={item.id}
                 style={{
-                  background: '#fff',
-                  padding: 18,
-                  borderRadius: 14,
-                  border: '1px solid #e5e7eb',
+                  background: 'transparent',
+                  padding: '22px 8px',
+                  borderBottom: `1px solid ${colors.line}`,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -219,7 +236,7 @@ export default function HomePage() {
               >
                 <div>
                   <div style={{ fontWeight: 'bold' }}>{item.name}</div>
-                  <div style={{ color: '#6b7280', fontSize: 14, marginTop: 5 }}>{item.desc}</div>
+                  <div style={{ color: colors.muted, fontSize: 14, marginTop: 6 }}>{item.desc}</div>
                 </div>
                 <button onClick={() => handleBuy(item.id)} style={primaryBtnStyle}>
                   {item.price.toLocaleString('ko-KR')}P <span style={{ fontWeight: 500 }}>구매</span>
@@ -229,6 +246,7 @@ export default function HomePage() {
           </div>
         </div>
       )}
+      </div>
     </main>
   );
 }
@@ -239,9 +257,9 @@ const inputStyle: React.CSSProperties = {
   padding: '10px 12px',
   marginBottom: 12,
   borderRadius: 8,
-  border: '1px solid #d1d5db',
-  background: '#fff',
-  color: '#111827',
+  border: '1px solid #555a63',
+  background: 'transparent',
+  color: 'inherit',
   boxSizing: 'border-box',
 };
 
@@ -258,11 +276,20 @@ const primaryBtnStyle: React.CSSProperties = {
 const btnStyle = (active: boolean): React.CSSProperties => ({
   padding: '8px 14px',
   borderRadius: 8,
-  border: '1px solid #d1d5db',
-  background: active ? '#eff6ff' : '#fff',
-  color: '#111827',
+  border: '1px solid #555a63',
+  background: active ? 'rgba(40,100,232,.15)' : 'transparent',
+  color: 'inherit',
   cursor: 'pointer',
 });
+
+const themeButton: React.CSSProperties = {
+  border: '1px solid',
+  background: 'transparent',
+  borderRadius: 999,
+  padding: '7px 11px',
+  cursor: 'pointer',
+  fontSize: 12,
+};
 
 const panelStyle: React.CSSProperties = {
   background: '#fff',
