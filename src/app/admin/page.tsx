@@ -26,6 +26,8 @@ export default function AdminPage() {
   const [error, setError] = useState('');
   const [purchases, setPurchases] = useState<PurchaseRow[]>([]);
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
+  const [guide, setGuide] = useState('');
+  const [guideMsg, setGuideMsg] = useState('');
 
   useEffect(() => {
     async function loadAdminData() {
@@ -40,6 +42,9 @@ export default function AdminPage() {
       }
       setPurchases(data.purchases || []);
       setAlerts(data.alerts || []);
+      const guideRes = await fetch('/api/guide');
+      const guideData = await guideRes.json();
+      setGuide(guideData.content || '');
       setLoading(false);
     }
     loadAdminData();
@@ -78,6 +83,10 @@ export default function AdminPage() {
         </Link>
       </div>
       <p style={{ color: '#9ca3af' }}>누가 어떤 상품을 구매했는지 & 비밀번호 5회 실패 보안 로그</p>
+
+      <h2 style={{ marginTop: 32 }}>이용 안내 관리</h2>
+      <textarea value={guide} onChange={e => setGuide(e.target.value)} rows={8} style={{ width: '100%', boxSizing: 'border-box', padding: 14, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 8 }} placeholder="이용 안내 내용을 입력하세요." />
+      <div style={{ marginTop: 10 }}><button onClick={async () => { const res = await fetch('/api/admin/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: guide }) }); const data = await res.json(); setGuideMsg(res.ok ? '이용 안내가 저장되었습니다.' : data.error || '저장 실패'); }} style={{ padding: '9px 14px', border: 0, borderRadius: 7, background: '#2563eb', color: '#fff', cursor: 'pointer' }}>안내 저장</button>{guideMsg && <span style={{ marginLeft: 12, color: '#9ca3af' }}>{guideMsg}</span>}</div>
 
       <h2 style={{ marginTop: 28 }}>구매 내역 ({purchases.length})</h2>
       <div style={{ display: 'grid', gap: 10 }}>
