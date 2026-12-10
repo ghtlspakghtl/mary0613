@@ -26,6 +26,11 @@ export default function HomePage() {
   const [discordId, setDiscordId] = useState('');
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
+  const [tab, setTab] = useState<'shop' | 'account' | 'guide'>('shop');
+  const [accountMode, setAccountMode] = useState<'password' | 'delete'>('password');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [guide, setGuide] = useState('');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   async function fetchMe() {
@@ -39,6 +44,30 @@ export default function HomePage() {
   useEffect(() => {
     fetchMe();
   }, []);
+
+  async function loadGuide() {
+    const res = await fetch('/api/guide');
+    const data = await res.json();
+    setGuide(data.content || '');
+  }
+
+  async function handlePassword(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch('/api/account/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword, newPassword }) });
+    const data = await res.json();
+    setMsg(res.ok ? '비밀번호가 변경되었습니다.' : data.error);
+    if (res.ok) { setCurrentPassword(''); setNewPassword(''); }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm('정말 탈퇴하시겠습니까? 탈퇴 후 계정은 복구할 수 없습니다.')) return;
+    const password = window.prompt('탈퇴를 확인하려면 현재 비밀번호를 입력해주세요.');
+    if (password === null) return;
+    const res = await fetch('/api/account/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+    const data = await res.json();
+    if (!res.ok) { setMsg(data.error); return; }
+    setUser(null); setMsg('회원 탈퇴가 완료되었습니다.');
+  }
 
   async function handleAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -116,8 +145,9 @@ export default function HomePage() {
       <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 20, marginBottom: 64 }}>
         <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: -1 }}>M<span style={{ color: '#2864e8' }}>.</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, color: colors.muted, fontSize: 13 }}>
-          <span style={{ color: colors.text }}>상점</span>
-          <span>이용 안내</span>
+          <button onClick={() => setTab('shop')} style={navButton(tab === 'shop', colors)}>상점</button>
+          <button onClick={() => { setTab('guide'); loadGuide(); }} style={navButton(tab === 'guide', colors)}>이용 안내</button>
+          {user && <button onClick={() => setTab('account')} style={navButton(tab === 'account', colors)}>계정 관리</button>}
           <button onClick={() => setTheme(dark ? 'light' : 'dark')} style={{ ...themeButton, color: colors.text, borderColor: colors.line }}>
             {dark ? '☼ 화이트' : '◐ 다크'}
           </button>
@@ -141,7 +171,7 @@ export default function HomePage() {
             <button type="button" onClick={() => setMode('login')} style={btnStyle(mode === 'login')}>
               로그인
             </button>
-            <button type="button" onClick={() => setMode('register')} style={btnStyle(mode === 'register')}>
+          <button type="button" onClick={() => setMode('register')} style={btnStyle(mode === 'register')}>
               회원가입
             </button>
           </div>
@@ -161,6 +191,7 @@ export default function HomePage() {
           <button type="submit" style={primaryBtnStyle}>
             {mode === 'login' ? '로그인' : '계정 만들기'}
           </button>
+          <button type="button" onClick={() => setMsg('아이디 또는 비밀번호 찾기는 봇 관리자 또는 Kuroki에게 문의해주세요.')} style={helpButton}>아이디 또는 비밀번호를 잊으셨나요?</button>
         </form>
       ) : (
         <div>
@@ -197,7 +228,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          {!user.discordId && (
+          {tab === 'guide' && <section style={{ borderTop: `1px solid ${colors.line}`, paddingTop: 24 }}><h2>이용 안내</h2><p style={{ color: colors.muted, whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{guide}</p></section>}
+
+          {tab === 'account' && <section style={{ borderTop: `1px solid ${colors.line}`, paddingTop: 24 }}>
+            <h2>계정 관리</h2>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}><button onClick={() => setAccountMode('password')} style={btnStyle(accountMode === 'password')}>비밀번호 변경</button><button onClick={() => setAccountMode('delete')} style={btnStyle(accountMode === 'delete')}>회원 탈퇴</button></div>
+            {accountMode === 'password' ? <form onSubmit={handlePassword} style={{ maxWidth: 460 }}><input type="password" placeholder="현재 비밀번호" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} style={inputStyle} /><input type="password" placeholder="새 비밀번호 (6자 이상)" value={newPassword} onChange={e => setNewPassword(e.target.value)} style={inputStyle} /><button type="submit" style={primaryBtnStyle}>비밀번호 변경</button></form> : <div><p style={{ color: colors.muted }}>탈퇴하면 웹 계정과 로그인 정보가 삭제됩니다.</p><button onClick={handleDelete} style={{ ...primaryBtnStyle, background: '#b42318' }}>회원 탈퇴</button></div>}
+          </section>}
+
+          {tab === 'shop' && !user.discordId && (
             <form onSubmit={handleLink} style={{ ...panelStyle, background: colors.panel, borderColor: colors.line, marginBottom: 48 }}>
               <h3 style={{ marginTop: 0 }}>디스코드 계정 연동</h3>
               <input
@@ -216,10 +255,10 @@ export default function HomePage() {
             </form>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 14, marginBottom: 0 }}>
+          {tab === 'shop' && user.discordId && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 14, marginBottom: 0 }}>
             <h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>5 items</span>
           </div>
-          <div style={{ display: 'grid' }}>
+          {tab === 'shop' && user.discordId && <div style={{ display: 'grid' }}>
             {SHOP_ITEMS.map((item) => (
               <div
                 key={item.id}
@@ -243,7 +282,7 @@ export default function HomePage() {
                 </button>
               </div>
             ))}
-          </div>
+          </div>}
         </div>
       )}
       </div>
@@ -290,6 +329,9 @@ const themeButton: React.CSSProperties = {
   cursor: 'pointer',
   fontSize: 12,
 };
+
+const helpButton: React.CSSProperties = { marginTop: 14, display: 'block', border: 0, background: 'transparent', color: '#2864e8', cursor: 'pointer', padding: 0 };
+const navButton = (active: boolean, colors: { text: string; muted: string }): React.CSSProperties => ({ border: 0, background: 'transparent', color: active ? colors.text : colors.muted, cursor: 'pointer', padding: 0, fontSize: 13 });
 
 const panelStyle: React.CSSProperties = {
   background: '#fff',
