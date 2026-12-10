@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body style={{ margin: 0, backgroundColor: '#f9fafb', color: '#111827', fontFamily: 'Arial, sans-serif' }}>
+      <body style={{ margin: 0, backgroundColor: '#0b0c0e', color: '#f5f5f5', fontFamily: 'Arial, sans-serif' }}>
         {children}
       </body>
     </html>
