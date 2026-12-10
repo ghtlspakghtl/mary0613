@@ -257,7 +257,7 @@ export default function HomePage() {
 
           {tab === 'shop' && user.discordId && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 14, marginBottom: 0 }}>
             <h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>5 items</span>
-          </div>
+          </div>}
           {tab === 'shop' && user.discordId && <div style={{ display: 'grid' }}>
             {SHOP_ITEMS.map((item) => (
               <div
