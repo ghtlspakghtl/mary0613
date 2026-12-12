@@ -50,8 +50,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '이미 사용된 코드입니다.' }, { status: 400 });
     }
 
-    const issuedDiscordId = String(keyData.discordId || keyData.targetDiscordId || keyData.ownerDiscordId || '').trim();
-    if (issuedDiscordId && issuedDiscordId !== cleanDiscordId) {
+    const issuedDiscordId = String(
+      keyData.issuedForDiscordId || keyData.discordId || keyData.targetDiscordId || keyData.ownerDiscordId || ''
+    ).trim();
+    if (!issuedDiscordId) {
+      return NextResponse.json({ error: '대상 디스코드 ID가 지정되지 않은 인증 코드입니다. 새 코드를 발급해주세요.' }, { status: 400 });
+    }
+    if (issuedDiscordId !== cleanDiscordId) {
       return NextResponse.json({ error: '입력한 디스코드 ID가 인증 코드에 발급된 ID와 다릅니다.' }, { status: 400 });
     }
 
