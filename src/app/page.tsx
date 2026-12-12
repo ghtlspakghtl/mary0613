@@ -33,6 +33,9 @@ export default function HomePage() {
   const [newPassword, setNewPassword] = useState('');
   const [guide, setGuide] = useState('');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [resetUsername, setResetUsername] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
 
   async function fetchMe() {
     setLoading(true);
@@ -87,6 +90,14 @@ export default function HomePage() {
     setUsername('');
     setPassword('');
     await fetchMe();
+  }
+
+  async function handleResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch('/api/auth/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: resetUsername, code: resetCode, newPassword: resetPassword }) });
+    const data = await res.json();
+    setMsg(res.ok ? '비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해주세요.' : data.error || '재설정 실패');
+    if (res.ok) { setResetUsername(''); setResetCode(''); setResetPassword(''); }
   }
 
   async function handleLink(e: React.FormEvent) {
@@ -193,6 +204,7 @@ export default function HomePage() {
             {mode === 'login' ? '로그인' : '계정 만들기'}
           </button>
           <button type="button" onClick={() => setMsg('아이디 또는 비밀번호 찾기는 봇 관리자 또는 Kuroki에게 문의해주세요.')} style={helpButton}>아이디 또는 비밀번호를 잊으셨나요?</button>
+          <details style={{ marginTop: 22, color: '#8d9098' }}><summary style={{ cursor: 'pointer' }}>재설정 키가 있나요?</summary><form onSubmit={handleResetPassword} style={{ marginTop: 14 }}><input placeholder="아이디" value={resetUsername} onChange={e => setResetUsername(e.target.value)} style={inputStyle} /><input placeholder="메리봇 재설정 키" value={resetCode} onChange={e => setResetCode(e.target.value)} style={inputStyle} /><input type="password" placeholder="새 비밀번호 (6자 이상)" value={resetPassword} onChange={e => setResetPassword(e.target.value)} style={inputStyle} /><button type="submit" style={primaryBtnStyle}>비밀번호 재설정</button></form></details>
         </form>
       ) : (
         <div>

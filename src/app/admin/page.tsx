@@ -28,6 +28,9 @@ export default function AdminPage() {
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
   const [guide, setGuide] = useState('');
   const [guideMsg, setGuideMsg] = useState('');
+  const [resetUser, setResetUser] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
 
   useEffect(() => {
     async function loadAdminData() {
@@ -83,6 +86,8 @@ export default function AdminPage() {
         </Link>
       </div>
       <p style={{ color: '#9ca3af' }}>누가 어떤 상품을 구매했는지 & 비밀번호 5회 실패 보안 로그</p>
+      <h2 style={{ marginTop: 32 }}>관리자 비밀번호 변경</h2>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><input value={resetUser} onChange={e => setResetUser(e.target.value)} placeholder="사용자 아이디" style={{ padding: 10, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 7 }} /><input type="password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} placeholder="새 비밀번호 (6자 이상)" style={{ padding: 10, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 7 }} /><button onClick={async () => { const res = await fetch('/api/admin/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: resetUser, newPassword: resetPassword }) }); const data = await res.json(); setResetMsg(res.ok ? '비밀번호를 변경했습니다.' : data.error || '변경 실패'); }} style={{ padding: '9px 14px', border: 0, borderRadius: 7, background: '#b42318', color: '#fff' }}>변경</button></div>{resetMsg && <p style={{ color: '#9ca3af' }}>{resetMsg}</p>}
 
       <h2 style={{ marginTop: 32 }}>이용 안내 관리</h2>
       <textarea value={guide} onChange={e => setGuide(e.target.value)} rows={8} style={{ width: '100%', boxSizing: 'border-box', padding: 14, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 8 }} placeholder="이용 안내 내용을 입력하세요." />
