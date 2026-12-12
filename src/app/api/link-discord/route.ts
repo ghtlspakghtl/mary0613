@@ -43,7 +43,16 @@ export async function POST(req: NextRequest) {
     }
 
     if (keyData.used) {
+      const usedByDiscordId = String(keyData.usedByDiscordId || '').trim();
+      if (usedByDiscordId && usedByDiscordId !== cleanDiscordId) {
+        return NextResponse.json({ error: '이 인증 코드는 발급된 디스코드 ID와 일치하지 않습니다.' }, { status: 400 });
+      }
       return NextResponse.json({ error: '이미 사용된 코드입니다.' }, { status: 400 });
+    }
+
+    const issuedDiscordId = String(keyData.discordId || keyData.targetDiscordId || keyData.ownerDiscordId || '').trim();
+    if (issuedDiscordId && issuedDiscordId !== cleanDiscordId) {
+      return NextResponse.json({ error: '입력한 디스코드 ID가 인증 코드에 발급된 ID와 다릅니다.' }, { status: 400 });
     }
 
     const expMs = toMillis(keyData.expiresAt);

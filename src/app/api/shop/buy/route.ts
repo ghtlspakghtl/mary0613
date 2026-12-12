@@ -5,6 +5,7 @@ import { getSessionUser } from '@/lib/session';
 const ITEMS: Record<string, { name: string; price: number }> = {
   gifticon: { name: '5,000원 이하 기프티콘', price: 10000 },
   nickname_change: { name: '서버장 닉네임 변경권 · 1일', price: 15000 },
+  kuroki_nickname_change: { name: 'Kuroki(봇총괄) 닉변경권', price: 12000 },
   soundboard: { name: '원하는 사운드보드 1개', price: 5000 },
   basic_role: { name: '원하는 칭호 기본 역할 1개', price: 10000 },
   vip_role: { name: 'VIP 역할', price: 100000 },
