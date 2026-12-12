@@ -12,6 +12,7 @@ type UserInfo = {
 const SHOP_ITEMS = [
   { id: 'gifticon', name: '5,000원 이하 기프티콘', price: 10000, desc: '원하는 기프티콘을 신청할 수 있어요.' },
   { id: 'nickname_change', name: '서버장 닉네임 변경권 · 1일', price: 15000, desc: '메리섭 전용 닉네임 변경권' },
+  { id: 'kuroki_nickname_change', name: 'Kuroki(봇총괄) 닉변경권', price: 12000, desc: 'Kuroki 봇총괄 전용 닉네임 변경권' },
   { id: 'soundboard', name: '원하는 사운드보드 1개', price: 5000, desc: '원하는 사운드보드를 신청할 수 있어요.' },
   { id: 'basic_role', name: '원하는 칭호 기본 역할 1개', price: 10000, desc: '원하는 칭호 기본 역할을 신청할 수 있어요.' },
   { id: 'vip_role', name: 'VIP 역할', price: 100000, desc: '메리섭 VIP 역할' },
@@ -155,7 +156,7 @@ export default function HomePage() {
       </nav>
       <header style={{ marginBottom: 52 }}>
         <div style={{ color: '#2864e8', fontSize: 12, letterSpacing: 2, fontWeight: 700 }}>MARY SERVER / SHOP</div>
-        <h1 style={{ margin: '16px 0 10px', fontSize: 44, letterSpacing: -2, lineHeight: 1.1 }}>포인트 상점</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}><h1 style={{ margin: '16px 0 10px', fontSize: 44, letterSpacing: -2, lineHeight: 1.1 }}>포인트 상점</h1><span style={{ marginTop: 12, color: '#2864e8', border: '1px solid #2864e8', borderRadius: 999, padding: '5px 10px', fontSize: 11, fontWeight: 700 }}>POINT SHOP</span></div>
         <p style={{ color: colors.muted, margin: 0, fontSize: 15 }}>필요한 상품을 선택하고 포인트로 신청하세요.</p>
       </header>
 
@@ -256,7 +257,7 @@ export default function HomePage() {
           )}
 
           {tab === 'shop' && user.discordId && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 14, marginBottom: 0 }}>
-            <h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>5 items</span>
+            <div><h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>원하는 상품을 골라보세요</span></div><span style={{ color: colors.muted, fontSize: 13 }}>6 items</span>
           </div>}
           {tab === 'shop' && user.discordId && <div style={{ display: 'grid' }}>
             {SHOP_ITEMS.map((item) => (
@@ -274,11 +275,11 @@ export default function HomePage() {
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 'bold' }}>{item.name}</div>
+                  <div style={{ fontWeight: 700, fontSize: 16 }}>{item.name}</div>
                   <div style={{ color: colors.muted, fontSize: 14, marginTop: 6 }}>{item.desc}</div>
                 </div>
                 <button onClick={() => handleBuy(item.id)} style={primaryBtnStyle}>
-                  {item.price.toLocaleString('ko-KR')}P <span style={{ fontWeight: 500 }}>구매</span>
+                  <span style={{ marginRight: 10 }}>{item.price.toLocaleString('ko-KR')}P</span><span style={{ fontWeight: 500 }}>구매 →</span>
                 </button>
               </div>
             ))}
