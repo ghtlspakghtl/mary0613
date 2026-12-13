@@ -22,16 +22,17 @@ export async function POST(req: NextRequest) {
     }
 
     const passwordHash = await bcrypt.hash(String(password), 10);
-
-    await userRef.set({
-      username: cleanId,
-      passwordHash,
-      discordId: null,
-      createdAt: Date.now(),
+    const counterRef = adminDb.collection('site_settings').doc('signup_counter');
+    let signupOrder = 0;
+    await adminDb.runTransaction(async (tx) => {
+      const counterSnap = await tx.get(counterRef);
+      signupOrder = Number(counterSnap.data()?.value || 0) + 1;
+      tx.set(counterRef, { value: signupOrder }, { merge: true });
+      tx.set(userRef, { username: cleanId, passwordHash, discordId: null, signupOrder, createdAt: Date.now() });
     });
 
     await createSession(cleanId);
-    return NextResponse.json({ ok: true, username: cleanId });
+    return NextResponse.json({ ok: true, username: cleanId, signupOrder });
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: '서버 오류' }, { status: 500 });

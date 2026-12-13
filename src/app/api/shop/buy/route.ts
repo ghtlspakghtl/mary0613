@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { getSessionUser } from '@/lib/session';
 
-const ITEMS: Record<string, { name: string; price: number }> = {
+const ITEMS: Record<string, { name: string; price: number; initialStock?: number }> = {
   gifticon: { name: '5,000원 이하 기프티콘', price: 10000 },
   nickname_change: { name: '서버장 닉네임 변경권 · 1일', price: 15000 },
   kuroki_nickname_change: { name: 'Kuroki(봇총괄) 닉변경권', price: 12000 },
   soundboard: { name: '원하는 사운드보드 1개', price: 5000 },
   basic_role: { name: '원하는 칭호 기본 역할 1개', price: 10000 },
   vip_role: { name: 'VIP 역할', price: 100000 },
+  kuroki_slave: { name: 'Kuroki 노예이용권', price: 30000 },
+  event_item: { name: '이벤트 상품', price: 0, initialStock: 3 },
 };
 
 export async function POST(req: NextRequest) {
@@ -32,10 +34,18 @@ export async function POST(req: NextRequest) {
 
     const userPointRef = adminDb.collection('users').doc(discordId);
     const orderRef = adminDb.collection('orders').doc();
+    const stockRef = adminDb.collection('site_settings').doc(`stock_${itemId}`);
 
     const newPoints = await adminDb.runTransaction(async (tx) => {
       const pointSnap = await tx.get(userPointRef);
+      const stockSnap = item.initialStock ? await tx.get(stockRef) : null;
       const current = Number(pointSnap.data()?.points || 0);
+
+      if (item.initialStock) {
+        const stock = stockSnap?.exists ? Number(stockSnap.data()?.remaining ?? item.initialStock) : item.initialStock;
+        if (stock <= 0) throw new Error('OUT_OF_STOCK');
+        tx.set(stockRef, { remaining: stock - 1, initial: item.initialStock, itemId }, { merge: true });
+      }
 
       if (current < item.price) {
         throw new Error('INSUFFICIENT_POINTS');
@@ -60,6 +70,7 @@ export async function POST(req: NextRequest) {
     if (e instanceof Error && e.message === 'INSUFFICIENT_POINTS') {
       return NextResponse.json({ error: '포인트가 부족합니다.' }, { status: 400 });
     }
+    if (e instanceof Error && e.message === 'OUT_OF_STOCK') return NextResponse.json({ error: '이벤트 상품 재고가 모두 소진되었습니다.' }, { status: 400 });
     console.error(e);
     return NextResponse.json({ error: '결제 처리 실패' }, { status: 500 });
   }

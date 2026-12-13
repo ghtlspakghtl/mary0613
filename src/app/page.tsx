@@ -16,6 +16,8 @@ const SHOP_ITEMS = [
   { id: 'soundboard', name: '원하는 사운드보드 1개', price: 5000, desc: '원하는 사운드보드를 신청할 수 있어요.' },
   { id: 'basic_role', name: '원하는 칭호 기본 역할 1개', price: 10000, desc: '원하는 칭호 기본 역할을 신청할 수 있어요.' },
   { id: 'vip_role', name: 'VIP 역할', price: 100000, desc: '메리섭 VIP 역할' },
+  { id: 'kuroki_slave', name: 'Kuroki 노예이용권', price: 30000, desc: 'Kuroki 봇총괄 전용 이용권' },
+  { id: 'event_item', name: '이벤트 상품', price: 0, desc: '선착순 3명 한정 이벤트 상품' },
 ];
 
 export default function HomePage() {
@@ -269,7 +271,7 @@ export default function HomePage() {
           )}
 
           {tab === 'shop' && user.discordId && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px solid ${colors.line}`, paddingBottom: 14, marginBottom: 0 }}>
-            <div><h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>원하는 상품을 골라보세요</span></div><span style={{ color: colors.muted, fontSize: 13 }}>6 items</span>
+            <div><h2 style={{ fontSize: 20, margin: 0 }}>상품 목록</h2><span style={{ color: colors.muted, fontSize: 13 }}>원하는 상품을 골라보세요</span></div><span style={{ color: colors.muted, fontSize: 13 }}>8 items</span>
           </div>}
           {tab === 'shop' && user.discordId && <div style={{ display: 'grid' }}>
             {SHOP_ITEMS.map((item) => (
