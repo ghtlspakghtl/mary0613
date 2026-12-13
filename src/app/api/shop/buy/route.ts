@@ -34,17 +34,16 @@ export async function POST(req: NextRequest) {
 
     const userPointRef = adminDb.collection('users').doc(discordId);
     const orderRef = adminDb.collection('orders').doc();
-    const stockRef = adminDb.collection('site_settings').doc(`stock_${itemId}`);
 
     const newPoints = await adminDb.runTransaction(async (tx) => {
       const pointSnap = await tx.get(userPointRef);
-      const stockSnap = item.initialStock ? await tx.get(stockRef) : null;
       const current = Number(pointSnap.data()?.points || 0);
 
       if (item.initialStock) {
-        const stock = stockSnap?.exists ? Number(stockSnap.data()?.remaining ?? item.initialStock) : item.initialStock;
-        if (stock <= 0) throw new Error('OUT_OF_STOCK');
-        tx.set(stockRef, { remaining: stock - 1, initial: item.initialStock, itemId }, { merge: true });
+        const eventOrders = await tx.get(adminDb.collection('orders').where('itemId', '==', itemId));
+        const alreadyBought = eventOrders.docs.some((doc) => doc.data().discordId === discordId);
+        if (alreadyBought) throw new Error('ALREADY_PURCHASED');
+        if (eventOrders.size >= item.initialStock) throw new Error('OUT_OF_STOCK');
       }
 
       if (current < item.price) {
@@ -71,6 +70,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '포인트가 부족합니다.' }, { status: 400 });
     }
     if (e instanceof Error && e.message === 'OUT_OF_STOCK') return NextResponse.json({ error: '이벤트 상품 재고가 모두 소진되었습니다.' }, { status: 400 });
+    if (e instanceof Error && e.message === 'ALREADY_PURCHASED') return NextResponse.json({ error: '이벤트 상품은 한 계정당 한 번만 구매할 수 있습니다.' }, { status: 400 });
     console.error(e);
     return NextResponse.json({ error: '결제 처리 실패' }, { status: 500 });
   }
