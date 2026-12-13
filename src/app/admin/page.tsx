@@ -31,6 +31,8 @@ export default function AdminPage() {
   const [resetUser, setResetUser] = useState('');
   const [resetPassword, setResetPassword] = useState('');
   const [resetMsg, setResetMsg] = useState('');
+  const [userQuery, setUserQuery] = useState('');
+  const [userResults, setUserResults] = useState<Array<{ id: string; username?: string; signupOrder?: number; discordId?: string | null; createdAt?: number }>>([]);
 
   useEffect(() => {
     async function loadAdminData() {
@@ -92,6 +94,10 @@ export default function AdminPage() {
       <h2 style={{ marginTop: 32 }}>이용 안내 관리</h2>
       <textarea value={guide} onChange={e => setGuide(e.target.value)} rows={8} style={{ width: '100%', boxSizing: 'border-box', padding: 14, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 8 }} placeholder="이용 안내 내용을 입력하세요." />
       <div style={{ marginTop: 10 }}><button onClick={async () => { setGuideMsg('저장 중...'); const res = await fetch('/api/admin/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', cache: 'no-store', body: JSON.stringify({ content: guide }) }); const data = await res.json().catch(() => ({})); if (res.ok) { setGuide(data.content || guide); setGuideMsg('이용 안내가 저장되었습니다.'); } else setGuideMsg(data.error || `저장 실패 (${res.status})`); }} style={{ padding: '9px 14px', border: 0, borderRadius: 7, background: '#2563eb', color: '#fff', cursor: 'pointer' }}>안내 저장</button>{guideMsg && <span style={{ marginLeft: 12, color: '#9ca3af' }}>{guideMsg}</span>}</div>
+
+      <h2 style={{ marginTop: 32 }}>가입 순번 조회</h2>
+      <div style={{ display: 'flex', gap: 8 }}><input value={userQuery} onChange={e => setUserQuery(e.target.value)} placeholder="아이디 또는 가입 순번" style={{ padding: 10, background: '#111318', color: '#fff', border: '1px solid #374151', borderRadius: 7 }} /><button onClick={async () => { const res = await fetch(`/api/admin/users?q=${encodeURIComponent(userQuery)}`); const data = await res.json(); setUserResults(data.users || []); }} style={{ padding: '9px 14px', border: 0, borderRadius: 7, background: '#2563eb', color: '#fff' }}>조회</button></div>
+      {userResults.map((u) => <div key={u.id} style={{ marginTop: 10, padding: 12, background: '#161b26', borderRadius: 8 }}><strong>{u.username || u.id}</strong> · 가입 순번 {u.signupOrder ?? '기존 계정'} · 디스코드 {u.discordId || '미연동'}</div>)}
 
       <h2 style={{ marginTop: 28 }}>구매 내역 ({purchases.length})</h2>
       <div style={{ display: 'grid', gap: 10 }}>
